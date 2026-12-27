@@ -1,0 +1,90 @@
+{
+  "package": "OPU — Over 2.5 Prevention Update",
+  "version": "OPU-1.0",
+  "status": "ACTIVE_HARD_VETO",
+  "provider_scope": [
+    "betpawa"
+  ],
+  "source_data": "User-supplied BetPawa VFL warehouse dated 2026-12-27; strictly pre-kickoff historical features reconstructed from settled rows.",
+  "signal_count": 4,
+  "rules": [
+    {
+      "id": "OPU-TRAP-01",
+      "name": "Away Concession + Dual Over-Rate Trap",
+      "expression": "a.ga5 >= 1.670 AND min(h.over10, a.over10) >= 0.700",
+      "python_expr": "a_ga5 >= 1.670 AND min_over10 >= 0.700",
+      "js": "a.ga5 >= 1.670 && Math.min(h.over10, a.over10) >= 0.700",
+      "description": "The away side has conceded at least 1.67 goals per match over its last five, while both teams have at least a 70% Over 2.5 rate over their last ten.",
+      "historical_losses_matched": 16,
+      "historical_winners_also_matched": 8,
+      "historical_total_matches": 24,
+      "activation": "ACTIVE_HARD_VETO"
+    },
+    {
+      "id": "OPU-TRAP-02",
+      "name": "Home Venue Attack / Away-Split Divergence Trap",
+      "expression": "h.venueHomeN >= 3 AND h.venueAwayN >= 3 AND h.venueHomeGF >= 2.199 AND h.venueAwayOver <= 0.700",
+      "python_expr": "h_venueGF >= 2.199 AND h_venueAwayOver <= 0.700",
+      "js": "h.venueHomeN >= 3 && h.venueAwayN >= 3 && h.venueHomeGF != null && h.venueAwayOver != null && h.venueHomeGF >= 2.199 && h.venueAwayOver <= 0.700",
+      "description": "The home team has at least three home and three away venue-history matches; its home scoring average is at least 2.199, but its away-venue Over 2.5 rate is no higher than 70%. This catches a venue-split contradiction rather than treating high scoring alone as safety.",
+      "historical_losses_matched": 12,
+      "historical_winners_also_matched": 6,
+      "historical_total_matches": 18,
+      "activation": "ACTIVE_HARD_VETO"
+    },
+    {
+      "id": "OPU-TRAP-03",
+      "name": "Home Attack Spike + Combined Blank Exposure Trap",
+      "expression": "h.gf5 >= 2.200 AND (h.blank10 + a.blank10) >= 0.395",
+      "python_expr": "h_gf5 >= 2.200 AND sum_blank10 >= 0.395",
+      "js": "h.gf5 >= 2.200 && (h.blank10 + a.blank10) >= 0.395",
+      "description": "The home team's last-five scoring average is at least 2.20, but the two teams' combined last-ten scoreless-match proportions total at least 39.5%. This flags inflated attack form alongside a meaningful blank risk.",
+      "historical_losses_matched": 10,
+      "historical_winners_also_matched": 5,
+      "historical_total_matches": 15,
+      "activation": "ACTIVE_HARD_VETO"
+    },
+    {
+      "id": "OPU-TRAP-04",
+      "name": "Home Defensive Chaos / Attack-Output Split Trap",
+      "expression": "h.ga3 >= 2.333 AND h.gf5 <= 1.600",
+      "python_expr": "h_ga3 >= 2.333 AND h_gf5 <= 1.600",
+      "js": "h.ga3 >= 2.333 && h.gf5 <= 1.600",
+      "description": "The home team has conceded at least 2.333 goals per match across its last three, yet its own last-five scoring average is at most 1.60. High concession alone can falsely look like a strong Over signal when the team's own scoring output is insufficient.",
+      "historical_losses_matched": 3,
+      "historical_winners_also_matched": 1,
+      "historical_total_matches": 4,
+      "activation": "ACTIVE_HARD_VETO"
+    }
+  ],
+  "routing": "Any one matching signal blocks the Over 2.5 candidate. No shadow mode, experimental flag, or user-facing disable switch is used. Signals run after existing profile/data checks and before final GREEN approval.",
+  "validation": {
+    "posted_picks": 84,
+    "losses": 31,
+    "winners": 53,
+    "losses_blocked": 31,
+    "winners_also_blocked": 12,
+    "unique_matches_blocked": 43,
+    "loss_recall_in_sample": 1.0,
+    "winner_block_rate_in_sample": 0.22641509433962265,
+    "chronological_diagnostic": {
+      "method": "Ordered 60/20/20 split of the 84 posted BetPawa picks; rules were mined on the full batch, so these are chronological diagnostics, not untouched out-of-sample validation.",
+      "development": {
+        "picks": 50,
+        "losses_caught": 17,
+        "winners_blocked": 8
+      },
+      "middle": {
+        "picks": 17,
+        "losses_caught": 8,
+        "winners_blocked": 2
+      },
+      "final": {
+        "picks": 17,
+        "losses_caught": 6,
+        "winners_blocked": 2
+      }
+    }
+  },
+  "caution": "100% retrospective loss coverage is specific to this supplied batch and is not a forecast of future performance. The same signals are not validated on SportyBet; they are scoped to BetPawa."
+}
